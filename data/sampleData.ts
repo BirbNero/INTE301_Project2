@@ -1,0 +1,97 @@
+import { Presentation, Subject, User } from '@/types';
+
+export const sampleUser: User = {
+  id: 'u-001',
+  fullName: 'Alex Morgan',
+  email: 'alex.morgan@university.edu',
+  university: 'State University',
+  avatarInitials: 'AM',
+};
+
+export const samplePresentations: Presentation[] = [
+  {
+    id: 'p-001',
+    title: 'Intro to Neural Networks',
+    fileName: 'neural-networks-intro.pdf',
+    fileType: 'pdf',
+    subject: 'Computer Science',
+    uploadDate: '2026-11-24',
+    sizeKB: 2400,
+  },
+  {
+    id: 'p-002',
+    title: 'Linear Algebra Foundations',
+    fileName: 'linear-algebra.pptx',
+    fileType: 'pptx',
+    subject: 'Mathematics',
+    uploadDate: '2026-11-21',
+    sizeKB: 5100,
+  },
+  {
+    id: 'p-003',
+    title: 'Quantum Mechanics Overview',
+    fileName: 'quantum-mech.ppt',
+    fileType: 'ppt',
+    subject: 'Physics',
+    uploadDate: '2026-11-18',
+    sizeKB: 3200,
+  },
+  {
+    id: 'p-004',
+    title: 'Cell Biology & Mitosis',
+    fileName: 'cell-biology.pdf',
+    fileType: 'pdf',
+    subject: 'Biology',
+    uploadDate: '2026-11-15',
+    sizeKB: 1800,
+  },
+  {
+    id: 'p-005',
+    title: 'Organic Reactions Summary',
+    fileName: 'organic-reactions.docx',
+    fileType: 'docx',
+    subject: 'Chemistry',
+    uploadDate: '2026-11-10',
+    sizeKB: 950,
+  },
+  {
+    id: 'p-006',
+    title: 'Structural Engineering Basics',
+    fileName: 'structural-eng.pptx',
+    fileType: 'pptx',
+    subject: 'Engineering',
+    uploadDate: '2026-11-06',
+    sizeKB: 6700,
+  },
+  {
+    id: 'p-007',
+    title: 'Shakespearean Tragedy',
+    fileName: 'shakespeare.pdf',
+    fileType: 'pdf',
+    subject: 'Literature',
+    uploadDate: '2026-10-28',
+    sizeKB: 2100,
+  },
+  {
+    id: 'p-008',
+    title: 'The Industrial Revolution',
+    fileName: 'industrial-rev.ppt',
+    fileType: 'ppt',
+    subject: 'History',
+    uploadDate: '2026-10-22',
+    sizeKB: 4300,
+  },
+];
+
+export const subjects: Subject[] = [
+  'Computer Science',
+  'Mathematics',
+  'Physics',
+  'Biology',
+  'Chemistry',
+  'Engineering',
+  'Literature',
+  'History',
+  'Business',
+  'Other',
+];

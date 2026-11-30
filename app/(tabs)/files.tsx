@@ -22,6 +22,9 @@ import { Subject } from '@/types';
 import { openPresentation } from '@/lib/openPresentation';
 import { useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { Alert } from 'react-native';
+import { supabase } from '@/lib/supabase';
+import { Presentation } from '@/types';
 
 
 const ALL_SUBJECTS: (Subject | 'All')[] = ['All', ...subjects];
@@ -36,6 +39,51 @@ export default function FilesScreen() {
         refetch();
     }, [refetch])
   );
+  const handleDelete = (item: Presentation) => {
+    Alert.alert(
+        'Delete Presentation',
+        `Are you sure you want to delete "${item.title}"?`,
+        [
+            {
+                text: 'Cancel',
+                style: 'cancel',
+            },
+        {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: async () => {
+            try {
+                // First, remove the actual file from Storage
+                const { error: storageError } = await supabase.storage
+                    .from('presentations')
+                    .remove([item.filePath]);
+
+                if (storageError) throw storageError;
+
+                // Then, remove its database record
+                const { error: dbError } = await supabase
+                    .from('presentations')
+                    .delete()
+                    .eq('id', item.id);
+
+                if (dbError) throw dbError;
+
+                // Refresh the presentation list
+                refetch();
+
+            } catch (error) {
+                console.error('DELETE PRESENTATION ERROR:', error);
+
+                Alert.alert(
+                    'Delete Failed',
+                    'Unable to delete this presentation. Please try again.'
+                );
+             }
+            },
+          },
+        ]
+      );
+    };
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -113,7 +161,10 @@ export default function FilesScreen() {
             renderItem={({ item }) => (
               <PresentationItem
                 item={item}
-                onPress={(selectedItem) =>openPresentation(selectedItem.filePath)}
+                onPress={(selectedItem) =>
+                    openPresentation(selectedItem.filePath)
+                }
+                onDelete={handleDelete}
               />
             )}
             ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}

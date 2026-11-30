@@ -1,3 +1,4 @@
+import 'react-native-get-random-values';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -26,6 +27,7 @@ import { subjects } from '@/data/sampleData';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { Subject, PresentationFileType } from '@/types';
+import * as Crypto from 'expo-crypto';
 
 interface PickedFile {
   uri: string;
@@ -96,9 +98,12 @@ export default function UploadScreen() {
     setUploadError('');
 
     try {
+      if (!pickedFile) {
+        return;
+      }
       const fileType = getFileType(pickedFile.name);
       const fileExt = pickedFile.name.split('.').pop()?.toLowerCase() ?? 'pdf';
-      const fileId = crypto.randomUUID();
+      const fileId = Crypto.randomUUID();
       const filePath = `${user.id}/${fileId}.${fileExt}`;
 
       // Read file as ArrayBuffer for React Native compatibility
@@ -106,6 +111,9 @@ export default function UploadScreen() {
       const arrayBuffer = await response.arrayBuffer();
 
       // Upload to Supabase Storage
+      console.log('FILE NAME:', pickedFile.name);
+      console.log('FILE MIME TYPE:', pickedFile.mimeType);
+      console.log('FILE SIZE:', arrayBuffer.byteLength);
       const { error: storageError } = await supabase.storage
         .from('presentations')
         .upload(filePath, arrayBuffer, {
@@ -113,7 +121,12 @@ export default function UploadScreen() {
           upsert: false,
         });
 
-      if (storageError) throw new Error(storageError.message);
+      //if (storageError) throw new Error(storageError.message);
+      if (storageError) {
+        console.log('UPLOAD ERROR:', JSON.stringify(storageError, null, 2));
+        console.log('UPLOAD ERROR CONTEXT:', storageError.cause);
+        throw new Error(storageError.message);
+      }
 
       // Insert metadata row
       const { error: dbError } = await supabase.from('presentations').insert({
@@ -127,7 +140,9 @@ export default function UploadScreen() {
       if (dbError) throw new Error(dbError.message);
 
       setSuccess(true);
-      setTimeout(() => router.back(), 1200);
+      setTimeout(() => {
+        router.replace('/(tabs)/files');
+      }, 1200);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Upload failed. Please try again.';
       setUploadError(msg);
@@ -143,14 +158,13 @@ export default function UploadScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.topBar}>
-          <Pressable
-            style={styles.backBtn}
-            onPress={() => router.back()}
-            hitSlop={8}
-          >
-            <ArrowLeft size={22} color={colors.neutral[800]} strokeWidth={2} />
-          </Pressable>
-          <Text style={styles.topTitle}>Upload Presentation</Text>
+            <Pressable
+                style={styles.backBtn}
+                onPress={() => router.replace('/(tabs)/home')}
+                hitSlop={8}
+            >
+                <ArrowLeft size={22} color={colors.neutral[800]} strokeWidth={2} />
+            </Pressable>
         </View>
 
         <ScrollView

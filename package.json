@@ -1,5 +1,5 @@
 {
-  "name": "bolt-expo-starter",
+  "name": "presentation-lms",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "private": true,
@@ -21,6 +21,7 @@
     "expo-blur": "~58.0.6",
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-document-picker": "^58.0.5",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
@@ -38,6 +39,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
+    "react-native-get-random-values": "^2.1.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",

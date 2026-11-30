@@ -1,3 +1,4 @@
+
 import { Presentation, Subject, User } from '@/types';
 
 export const sampleUser: User = {
@@ -15,8 +16,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'neural-networks-intro.pdf',
     fileType: 'pdf',
     subject: 'Computer Science',
-    uploadDate: '2026-11-24',
-    sizeKB: 2400,
+    filePath: 'sample/neural-networks-intro.pdf',
+    createdAt: '2026-11-24T00:00:00.000Z',
   },
   {
     id: 'p-002',
@@ -24,8 +25,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'linear-algebra.pptx',
     fileType: 'pptx',
     subject: 'Mathematics',
-    uploadDate: '2026-11-21',
-    sizeKB: 5100,
+    filePath: 'sample/linear-algebra.pptx',
+    createdAt: '2026-11-21T00:00:00.000Z',
   },
   {
     id: 'p-003',
@@ -33,8 +34,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'quantum-mech.ppt',
     fileType: 'ppt',
     subject: 'Physics',
-    uploadDate: '2026-11-18',
-    sizeKB: 3200,
+    filePath: 'sample/quantum-mech.ppt',
+    createdAt: '2026-11-18T00:00:00.000Z',
   },
   {
     id: 'p-004',
@@ -42,8 +43,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'cell-biology.pdf',
     fileType: 'pdf',
     subject: 'Biology',
-    uploadDate: '2026-11-15',
-    sizeKB: 1800,
+    filePath: 'sample/cell-biology.pdf',
+    createdAt: '2026-11-15T00:00:00.000Z',
   },
   {
     id: 'p-005',
@@ -51,8 +52,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'organic-reactions.docx',
     fileType: 'docx',
     subject: 'Chemistry',
-    uploadDate: '2026-11-10',
-    sizeKB: 950,
+    filePath: 'sample/organic-reactions.docx',
+    createdAt: '2026-11-10T00:00:00.000Z',
   },
   {
     id: 'p-006',
@@ -60,8 +61,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'structural-eng.pptx',
     fileType: 'pptx',
     subject: 'Engineering',
-    uploadDate: '2026-11-06',
-    sizeKB: 6700,
+    filePath: 'sample/structural-eng.pptx',
+    createdAt: '2026-11-06T00:00:00.000Z',
   },
   {
     id: 'p-007',
@@ -69,8 +70,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'shakespeare.pdf',
     fileType: 'pdf',
     subject: 'Literature',
-    uploadDate: '2026-10-28',
-    sizeKB: 2100,
+    filePath: 'sample/shakespeare.pdf',
+    createdAt: '2026-10-28T00:00:00.000Z',
   },
   {
     id: 'p-008',
@@ -78,8 +79,8 @@ export const samplePresentations: Presentation[] = [
     fileName: 'industrial-rev.ppt',
     fileType: 'ppt',
     subject: 'History',
-    uploadDate: '2026-10-22',
-    sizeKB: 4300,
+    filePath: 'sample/industrial-rev.ppt',
+    createdAt: '2026-10-22T00:00:00.000Z',
   },
 ];
 

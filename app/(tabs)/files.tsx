@@ -19,13 +19,23 @@ import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
 import { subjects } from '@/data/sampleData';
 import { Subject } from '@/types';
+import { openPresentation } from '@/lib/openPresentation';
+import { useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
+
 
 const ALL_SUBJECTS: (Subject | 'All')[] = ['All', ...subjects];
 
 export default function FilesScreen() {
   const [search, setSearch] = useState('');
   const [activeSubject, setActiveSubject] = useState<Subject | 'All'>('All');
-  const { presentations, loading } = usePresentations();
+  const { presentations, loading, refetch } = usePresentations();
+
+  useFocusEffect(
+    useCallback(() => {
+        refetch();
+    }, [refetch])
+  );
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -101,7 +111,10 @@ export default function FilesScreen() {
             data={filtered}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <PresentationItem item={item} onPress={() => {}} />
+              <PresentationItem
+                item={item}
+                onPress={(selectedItem) =>openPresentation(selectedItem.filePath)}
+              />
             )}
             ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
             contentContainerStyle={styles.list}

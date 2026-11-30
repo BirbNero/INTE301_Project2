@@ -55,6 +55,9 @@ export function usePresentations(): UsePresentationsResult {
         .select('id, title, subject, file_name, file_path, file_type, created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
+        console.log('FETCHED PRESENTATIONS:', data);
+        console.log('FETCH ERROR:', err);
+        console.log('CURRENT USER ID:', user.id);
 
       if (cancelled) return;
 

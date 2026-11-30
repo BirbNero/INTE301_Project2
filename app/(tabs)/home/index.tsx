@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   FileText,
@@ -25,11 +25,23 @@ import { SearchBar } from '@/components/SearchBar';
 import { StatCard } from '@/components/StatCard';
 import { PresentationItem } from '@/components/PresentationItem';
 import { EmptyState } from '@/components/EmptyState';
+import { openPresentation } from '@/lib/openPresentation';
+
+
 
 export default function DashboardScreen() {
   const [search, setSearch] = useState('');
-  const { presentations, loading: loadingPres } = usePresentations();
+  const {
+    presentations,
+    loading: loadingPres,
+    refetch,
+  } = usePresentations();
   const { profile, loading: loadingProfile } = useProfile();
+  useFocusEffect(
+    useCallback(() => {
+        refetch();
+    }, [refetch])
+  );
 
   const recentFiles = useMemo(() => {
     const sorted = [...presentations].sort(
@@ -124,11 +136,11 @@ export default function DashboardScreen() {
         ) : (
           <View style={styles.list}>
             {recentFiles.map((item) => (
-              <PresentationItem
-                key={item.id}
-                item={item}
-                onPress={() => router.push('/(tabs)/files')}
-              />
+                <PresentationItem
+                    key={item.id}
+                    item={item}
+                    onPress={(selectedItem) => openPresentation(selectedItem.filePath)}
+                />
             ))}
           </View>
         )}

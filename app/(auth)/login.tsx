@@ -31,7 +31,7 @@ export default function LoginScreen() {
     if (Object.keys(next).length > 0) return;
 
     // Frontend only — navigate to main app
-    router.replace('/(tabs)');
+    router.replace('/(tabs)/home');
   };
 
   return (

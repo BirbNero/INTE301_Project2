@@ -18,21 +18,23 @@ import {
 } from 'lucide-react-native';
 import { colors } from '@/constants/colors';
 import { radius, spacing, typography, shadows } from '@/constants/theme';
-import { samplePresentations, sampleUser } from '@/data/sampleData';
+import { usePresentations } from '@/hooks/usePresentations';
+import { useProfile } from '@/hooks/useProfile';
 import { Header } from '@/components/Header';
 import { SearchBar } from '@/components/SearchBar';
 import { StatCard } from '@/components/StatCard';
 import { PresentationItem } from '@/components/PresentationItem';
 import { EmptyState } from '@/components/EmptyState';
-import { Presentation } from '@/types';
 
 export default function DashboardScreen() {
   const [search, setSearch] = useState('');
+  const { presentations, loading: loadingPres } = usePresentations();
+  const { profile, loading: loadingProfile } = useProfile();
 
   const recentFiles = useMemo(() => {
-    const sorted = [...samplePresentations].sort(
+    const sorted = [...presentations].sort(
       (a, b) =>
-        new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
     if (!search.trim()) return sorted.slice(0, 4);
     const q = search.toLowerCase();
@@ -44,9 +46,7 @@ export default function DashboardScreen() {
           p.fileName.toLowerCase().includes(q)
       )
       .slice(0, 4);
-  }, [search]);
-
-  const totalSize = samplePresentations.reduce((sum, p) => sum + p.sizeKB, 0);
+  }, [search, presentations]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -58,10 +58,14 @@ export default function DashboardScreen() {
         <View style={styles.topBar}>
           <View>
             <Text style={styles.greeting}>Welcome back,</Text>
-            <Text style={styles.userName}>{sampleUser.fullName}</Text>
+            <Text style={styles.userName}>
+              {loadingProfile ? '...' : (profile?.fullName ?? 'Student')}
+            </Text>
           </View>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{sampleUser.avatarInitials}</Text>
+            <Text style={styles.avatarText}>
+              {profile?.avatarInitials ?? '?'}
+            </Text>
           </View>
         </View>
 
@@ -71,15 +75,15 @@ export default function DashboardScreen() {
           <StatCard
             icon={<FileText size={20} color={colors.primary[500]} strokeWidth={2} />}
             label="Presentations"
-            value={samplePresentations.length}
+            value={loadingPres ? '...' : presentations.length}
           />
           <View style={styles.statGap} />
           <StatCard
             icon={
               <TrendingUp size={20} color={colors.secondary[600]} strokeWidth={2} />
             }
-            label="Total size"
-            value={`${(totalSize / 1024).toFixed(1)} MB`}
+            label="Subjects"
+            value={loadingPres ? '...' : new Set(presentations.map((p) => p.subject)).size}
           />
         </View>
 

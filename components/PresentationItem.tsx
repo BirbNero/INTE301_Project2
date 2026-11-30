@@ -30,11 +30,6 @@ function formatDate(iso: string): string {
   });
 }
 
-function formatSize(kb: number): string {
-  if (kb >= 1024) return `${(kb / 1024).toFixed(1)} MB`;
-  return `${kb} KB`;
-}
-
 interface PresentationItemProps {
   item: Presentation;
   onPress?: (item: Presentation) => void;
@@ -62,9 +57,7 @@ export function PresentationItem({ item, onPress }: PresentationItemProps) {
         <View style={styles.metaRow}>
           <Text style={styles.subject}>{item.subject}</Text>
           <Text style={styles.dot}>•</Text>
-          <Text style={styles.meta}>{formatDate(item.uploadDate)}</Text>
-          <Text style={styles.dot}>•</Text>
-          <Text style={styles.meta}>{formatSize(item.sizeKB)}</Text>
+          <Text style={styles.meta}>{formatDate(item.createdAt)}</Text>
         </View>
       </View>
     </Pressable>

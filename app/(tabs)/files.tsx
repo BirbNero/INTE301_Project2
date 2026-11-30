@@ -6,28 +6,30 @@ import {
   StyleSheet,
   Text,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FolderOpen, FileText } from 'lucide-react-native';
 import { colors } from '@/constants/colors';
 import { radius, spacing, typography, shadows } from '@/constants/theme';
-import { samplePresentations } from '@/data/sampleData';
-import { subjects } from '@/data/sampleData';
+import { usePresentations } from '@/hooks/usePresentations';
 import { SearchBar } from '@/components/SearchBar';
 import { PresentationItem } from '@/components/PresentationItem';
 import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
-import { Subject, Presentation } from '@/types';
+import { subjects } from '@/data/sampleData';
+import { Subject } from '@/types';
 
 const ALL_SUBJECTS: (Subject | 'All')[] = ['All', ...subjects];
 
 export default function FilesScreen() {
   const [search, setSearch] = useState('');
   const [activeSubject, setActiveSubject] = useState<Subject | 'All'>('All');
+  const { presentations, loading } = usePresentations();
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
-    return samplePresentations
+    return presentations
       .filter((p) => {
         const matchSubject =
           activeSubject === 'All' || p.subject === activeSubject;
@@ -40,9 +42,9 @@ export default function FilesScreen() {
       })
       .sort(
         (a, b) =>
-          new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
-  }, [search, activeSubject]);
+  }, [search, activeSubject, presentations]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -78,7 +80,11 @@ export default function FilesScreen() {
           })}
         </ScrollView>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <View style={styles.loadingWrap}>
+            <ActivityIndicator size="large" color={colors.primary[500]} />
+          </View>
+        ) : filtered.length === 0 ? (
           <EmptyState
             icon={
               <FolderOpen
@@ -144,5 +150,11 @@ const styles = StyleSheet.create({
   list: {
     gap: spacing.sm,
     paddingBottom: spacing.lg,
+  },
+  loadingWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xxl,
   },
 });

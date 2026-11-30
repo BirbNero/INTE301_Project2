@@ -1,8 +1,18 @@
-import { StyleSheet, Text, View, Pressable, ScrollView } from 'react-native';
+
+import { useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+  ScrollView,
+  TextInput,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  Mail,
   GraduationCap,
   LogOut,
   ChevronRight,
@@ -10,15 +20,77 @@ import {
   Settings,
   HelpCircle,
 } from 'lucide-react-native';
+
 import { colors } from '@/constants/colors';
 import { radius, spacing, typography, shadows } from '@/constants/theme';
-import { sampleUser, samplePresentations } from '@/data/sampleData';
 import { Header } from '@/components/Header';
 import { Card } from '@/components/ui/Card';
+import { useProfile } from '@/hooks/useProfile';
+import { usePresentations } from '@/hooks/usePresentations';
+import { supabase } from '@/lib/supabase';
 
 export default function ProfileScreen() {
+  const { profile, loading, updateProfile } = useProfile();
+  const { presentations } = usePresentations();
+
+  const [editing, setEditing] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [university, setUniversity] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  // Prepare the current information for editing
+  const handleEdit = () => {
+    setFullName(profile?.fullName ?? '');
+    setUniversity(profile?.university ?? '');
+    setEditing(true);
+  };
+
+  // Save updated profile information
+  const handleSave = async () => {
+    if (!fullName.trim()) {
+      Alert.alert('Required', 'Please enter your full name.');
+      return;
+    }
+
+    setSaving(true);
+
+    const success = await updateProfile({
+      full_name: fullName.trim(),
+      university: university.trim(),
+    });
+
+    setSaving(false);
+
+    if (success) {
+      setEditing(false);
+      Alert.alert('Success', 'Your profile has been updated.');
+    } else {
+      Alert.alert('Error', 'Unable to update your profile.');
+    }
+  };
+
+  // Sign out the current user
   const handleLogout = () => {
-    router.replace('/(auth)/login');
+    Alert.alert('Log Out', 'Are you sure you want to log out?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Log Out',
+        style: 'destructive',
+        onPress: async () => {
+          const { error } = await supabase.auth.signOut();
+
+          if (error) {
+            Alert.alert('Error', 'Unable to log out.');
+            return;
+          }
+
+          router.replace('/(auth)/login');
+        },
+      },
+    ]);
   };
 
   return (
@@ -32,43 +104,100 @@ export default function ProfileScreen() {
 
         {/* Profile card */}
         <View style={styles.profileCard}>
-          <View style={styles.avatarLarge}>
-            <Text style={styles.avatarText}>
-              {sampleUser.avatarInitials}
-            </Text>
-          </View>
-          <Text style={styles.name}>{sampleUser.fullName}</Text>
-          <Text style={styles.email}>{sampleUser.email}</Text>
+          {loading ? (
+            <ActivityIndicator color={colors.primary[500]} />
+          ) : (
+            <>
+              <View style={styles.avatarLarge}>
+                <Text style={styles.avatarText}>
+                  {profile?.avatarInitials || 'ST'}
+                </Text>
+              </View>
 
-          <View style={styles.infoRow}>
-            <GraduationCap
-              size={16}
-              color={colors.neutral[500]}
-              strokeWidth={2}
-            />
-            <Text style={styles.infoText}>{sampleUser.university}</Text>
-          </View>
+              <Text style={styles.name}>
+                {profile?.fullName || 'Student'}
+              </Text>
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.editButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Pencil size={16} color={colors.primary[500]} strokeWidth={2} />
-            <Text style={styles.editText}>Edit Profile</Text>
-          </Pressable>
+              <Text style={styles.email}>
+                {profile?.email || 'No email available'}
+              </Text>
+
+              <View style={styles.infoRow}>
+                <GraduationCap
+                  size={16}
+                  color={colors.neutral[500]}
+                  strokeWidth={2}
+                />
+                <Text style={styles.infoText}>
+                  {profile?.university || 'No university added'}
+                </Text>
+              </View>
+
+              {editing ? (
+                <View style={styles.editForm}>
+                  <TextInput
+                    style={styles.editInput}
+                    placeholder="Full Name"
+                    value={fullName}
+                    onChangeText={setFullName}
+                  />
+
+                  <TextInput
+                    style={styles.editInput}
+                    placeholder="University"
+                    value={university}
+                    onChangeText={setUniversity}
+                  />
+
+                  <View style={styles.editActions}>
+                    <Pressable
+                      style={styles.cancelButton}
+                      onPress={() => setEditing(false)}
+                      disabled={saving}
+                    >
+                      <Text style={styles.cancelText}>Cancel</Text>
+                    </Pressable>
+
+                    <Pressable
+                      style={styles.saveButton}
+                      onPress={handleSave}
+                      disabled={saving}
+                    >
+                      <Text style={styles.saveText}>
+                        {saving ? 'Saving...' : 'Save Changes'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <Pressable
+                  style={styles.editButton}
+                  onPress={handleEdit}
+                >
+                  <Pencil
+                    size={16}
+                    color={colors.primary[500]}
+                    strokeWidth={2}
+                  />
+                  <Text style={styles.editText}>Edit Profile</Text>
+                </Pressable>
+              )}
+            </>
+          )}
         </View>
 
-        {/* Stats */}
+        {/* Statistics */}
         <View style={styles.statsRow}>
           <Card style={styles.statBox}>
-            <Text style={styles.statValue}>{samplePresentations.length}</Text>
+            <Text style={styles.statValue}>
+              {presentations.length}
+            </Text>
             <Text style={styles.statLabel}>Presentations</Text>
           </Card>
+
           <Card style={styles.statBox}>
             <Text style={styles.statValue}>
-              {new Set(samplePresentations.map((p) => p.subject)).size}
+              {new Set(presentations.map((p) => p.subject)).size}
             </Text>
             <Text style={styles.statLabel}>Subjects</Text>
           </Card>
@@ -77,18 +206,29 @@ export default function ProfileScreen() {
         {/* Menu */}
         <Card style={styles.menu}>
           <MenuItem
-            icon={<Settings size={20} color={colors.neutral[600]} strokeWidth={2} />}
+            icon={
+              <Settings
+                size={20}
+                color={colors.neutral[600]}
+                strokeWidth={2}
+              />
+            }
             label="Settings"
           />
           <Divider />
           <MenuItem
             icon={
-              <HelpCircle size={20} color={colors.neutral[600]} strokeWidth={2} />
+              <HelpCircle
+                size={20}
+                color={colors.neutral[600]}
+                strokeWidth={2}
+              />
             }
             label="Help & Support"
           />
         </Card>
 
+        {/* Logout */}
         <Pressable
           style={({ pressed }) => [
             styles.logoutButton,
@@ -96,7 +236,11 @@ export default function ProfileScreen() {
           ]}
           onPress={handleLogout}
         >
-          <LogOut size={20} color={colors.error} strokeWidth={2} />
+          <LogOut
+            size={20}
+            color={colors.error}
+            strokeWidth={2}
+          />
           <Text style={styles.logoutText}>Log Out</Text>
         </Pressable>
       </ScrollView>
@@ -115,14 +259,21 @@ function MenuItem({
 }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.menuItem, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.menuItem,
+        pressed && styles.pressed,
+      ]}
       onPress={onPress}
     >
       <View style={styles.menuLeft}>
         {icon}
         <Text style={styles.menuLabel}>{label}</Text>
       </View>
-      <ChevronRight size={18} color={colors.neutral[400]} strokeWidth={2} />
+      <ChevronRight
+        size={18}
+        color={colors.neutral[400]}
+        strokeWidth={2}
+      />
     </Pressable>
   );
 }
@@ -202,6 +353,42 @@ const styles = StyleSheet.create({
     fontFamily: typography.semibold,
     fontSize: typography.sizes.sm,
     color: colors.primary[500],
+  },
+  editForm: {
+    width: '100%',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  editInput: {
+    borderWidth: 1,
+    borderColor: colors.neutral[200],
+    borderRadius: radius.md,
+    padding: spacing.md,
+    fontFamily: typography.regular,
+    fontSize: typography.sizes.sm,
+    color: colors.neutral[900],
+    backgroundColor: colors.neutral[50],
+  },
+  editActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+  },
+  cancelButton: {
+    padding: spacing.md,
+  },
+  cancelText: {
+    color: colors.neutral[700],
+    fontFamily: typography.medium,
+  },
+  saveButton: {
+    backgroundColor: colors.primary[500],
+    padding: spacing.md,
+    borderRadius: radius.md,
+  },
+  saveText: {
+    color: colors.neutral[0],
+    fontFamily: typography.semibold,
   },
   statsRow: {
     flexDirection: 'row',

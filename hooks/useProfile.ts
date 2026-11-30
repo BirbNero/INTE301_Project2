@@ -84,6 +84,7 @@ export function useProfile(): UseProfileResult {
         .eq('id', user.id);
 
       if (error) {
+        console.log('PROFILE UPDATE ERROR:', error);
         setError(error.message);
         return false;
       }

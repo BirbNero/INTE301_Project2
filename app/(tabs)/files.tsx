@@ -190,6 +190,7 @@ const styles = StyleSheet.create({
   chips: {
     gap: spacing.sm,
     paddingVertical: 2,
+    alignItems: 'center',
   },
   chip: {
     paddingVertical: spacing.sm,
@@ -198,6 +199,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral[100],
     borderWidth: 1,
     borderColor: colors.neutral[200],
+    alignSelf: 'flex-start',
+    flexGrow: 0,
+    flexShrink: 0,
   },
   chipActive: {
     backgroundColor: colors.primary[500],

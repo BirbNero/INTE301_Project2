@@ -14,6 +14,7 @@ import { colors } from '@/constants/colors';
 import { radius, spacing, typography, shadows } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { supabase } from '@/lib/supabase';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -21,8 +22,10 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>(
     {}
   );
+  const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const next: typeof errors = {};
     if (!email) next.email = 'Email is required';
     else if (!email.includes('@')) next.email = 'Enter a valid email';
@@ -30,7 +33,19 @@ export default function LoginScreen() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    // Frontend only — navigate to main app
+    setLoading(true);
+    setAuthError('');
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    setLoading(false);
+
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+
     router.replace('/(tabs)/home');
   };
 
@@ -101,7 +116,14 @@ export default function LoginScreen() {
               </View>
             </View>
 
-            <Button label="Sign In" onPress={handleLogin} style={styles.button} />
+            {authError ? <Text style={styles.authError}>{authError}</Text> : null}
+
+            <Button
+              label={loading ? 'Signing in...' : 'Sign In'}
+              onPress={handleLogin}
+              disabled={loading}
+              style={styles.button}
+            />
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>Don't have an account? </Text>
@@ -188,6 +210,13 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: spacing.lg,
+  },
+  authError: {
+    fontFamily: typography.regular,
+    fontSize: typography.sizes.sm,
+    color: colors.error,
+    marginTop: spacing.sm,
+    textAlign: 'center',
   },
   footer: {
     flexDirection: 'row',

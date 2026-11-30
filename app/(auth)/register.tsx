@@ -14,6 +14,7 @@ import { colors } from '@/constants/colors';
 import { radius, spacing, typography, shadows } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { supabase } from '@/lib/supabase';
 
 interface FormErrors {
   fullName?: string;
@@ -28,8 +29,11 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
+  const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     const next: FormErrors = {};
     if (!fullName) next.fullName = 'Full name is required';
     if (!email) next.email = 'Email is required';
@@ -43,8 +47,34 @@ export default function RegisterScreen() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    // Frontend only — navigate to main app
-    router.replace('/(tabs)/home');
+    setLoading(true);
+    setAuthError('');
+    setInfoMessage('');
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+      },
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+
+    // If email confirmation is required, there's no session yet.
+    // If it's off, the user gets a session immediately.
+    if (data.session) {
+      router.replace('/(tabs)/home');
+    } else {
+      setInfoMessage(
+        'Account created. Please check your email to confirm your account, then sign in.'
+      );
+    }
   };
 
   return (
@@ -144,9 +174,13 @@ export default function RegisterScreen() {
               />
             </View>
 
+            {authError ? <Text style={styles.authError}>{authError}</Text> : null}
+            {infoMessage ? <Text style={styles.infoMessage}>{infoMessage}</Text> : null}
+
             <Button
-              label="Create Account"
+              label={loading ? 'Creating account...' : 'Create Account'}
               onPress={handleRegister}
+              disabled={loading}
               style={styles.button}
             />
 
@@ -214,6 +248,18 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: spacing.sm,
+  },
+  authError: {
+    fontFamily: typography.regular,
+    fontSize: typography.sizes.sm,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  infoMessage: {
+    fontFamily: typography.regular,
+    fontSize: typography.sizes.sm,
+    color: colors.success,
+    textAlign: 'center',
   },
   footer: {
     flexDirection: 'row',

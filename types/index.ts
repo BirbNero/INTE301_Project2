@@ -18,8 +18,16 @@ export interface Presentation {
   fileName: string;
   fileType: PresentationFileType;
   subject: Subject;
-  uploadDate: string; // ISO date string
-  sizeKB: number;
+  filePath: string;
+  createdAt: string; // ISO timestamp
+}
+
+export interface Profile {
+  id: string;
+  fullName: string;
+  email: string;
+  university: string | null;
+  avatarInitials: string;
 }
 
 export interface User {
